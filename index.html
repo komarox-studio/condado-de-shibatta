@@ -37,8 +37,9 @@ h1 b{color:var(--laranja)}
 .palco{display:flex;flex-wrap:wrap;gap:36px;align-items:center;justify-content:center;padding:36px 0}
 .cena{perspective:1100px;width:min(360px,86vw);margin:0}
 .cards{display:contents}
-.cards.duas{display:flex;gap:14px;justify-content:center;width:100%}
-.cards.duas .cena{width:min(360px,calc(50% - 7px))}
+.cards.tres{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%}
+.cards.tres .cena{width:min(360px,calc(33.3% - 10px))}
+@media(max-width:640px){.cards.tres .cena{width:calc(50% - 7px)}}
 .cena figcaption{text-align:center;font-weight:800;margin-top:10px;color:var(--azul)}
 .carta{position:relative;transform-style:preserve-3d;transition:transform .12s;touch-action:pan-y}
 .carta{cursor:pointer}
@@ -182,17 +183,17 @@ function abrir(n, rolar = true) {
   const d = D.find((x) => x.n === n); if (!d) return;
   const skin = !!d.skin;
   history.replaceState(null, '', '#m=' + n);
-  // o Will (nº 1) tem duas formas: abre os dois cards lado a lado
-  const formas = d.n === 0 ? [['01-base.webp', 'Forma base'], [arq(d), 'Forma absoluta']] : [[arq(d), '']];
+  // o Will (nº 1) tem três formas: abre os cards lado a lado (no celular, dois em cima e um embaixo)
+  const formas = d.n === 0 ? [['01-base.webp', 'Forma base'], ['01-armadura.webp', 'Com armadura'], [arq(d), 'Forma absoluta']] : [[arq(d), '']];
   const baixa = `card-${esc(limpa(d.nome).replace(/\W+/g, '-'))}`;
   const html = `<div class="palco">
-    <div class="cards${formas.length > 1 ? ' duas' : ''}">${formas.map(([img, forma]) => `<figure class="cena"><div class="carta" role="button" tabindex="0" aria-label="Virar o card" aria-pressed="false"><div class="miolo"><img src="img/${img}" alt="Card de ${esc(d.nome)}, ${forma || esc(d.prof)}"><div class="verso"><img src="arte/logo.png" alt="Will no Nexverso"><b>@condadodeshibatta</b></div></div><div class="brilho"></div></div>${forma ? `<figcaption>${forma}</figcaption>` : ''}</figure>`).join('')}</div>
+    <div class="cards${formas.length > 1 ? ' tres' : ''}">${formas.map(([img, forma]) => `<figure class="cena"><div class="carta" role="button" tabindex="0" aria-label="Virar o card" aria-pressed="false"><div class="miolo"><img src="img/${img}" alt="Card de ${esc(d.nome)}, ${forma || esc(d.prof)}"><div class="verso"><img src="arte/logo.png" alt="Will no Nexverso"><b>@condadodeshibatta</b></div></div><div class="brilho"></div></div>${forma ? `<figcaption>${forma}</figcaption>` : ''}</figure>`).join('')}</div>
     <p class="dica">Toque no card pra virar</p>
     <div class="ficha">
       <span class="selo${skin ? '' : ' aldeao'}">${skin ? 'SKIN OFICIAL' : 'ALDEÃO · NÃO REVELADO'}</span>
 ${d.nr && skin ? ' <span class="selo aldeao">NÃO REVELADO</span>' : ''}
       <h2>${esc(d.nome)}</h2><div class="prof">${esc(d.prof)}</div><div class="arroba">${esc(d.arroba)}</div>
-      <p>${d.n === 0 ? 'Fundador do Condado. Duas formas: a base e a absoluta.' : skin ? (temArroba(d) ? (d.n > 900 ? '' : 'Morador nº ' + d.n + '. ') : 'Mascote do Condado. ') + 'Habilidade: <b>' + esc(d.hab) + '</b>.' : 'Morador nº ' + d.n + '. Sua skin ainda vai chegar.'}</p>
+      <p>${d.n === 0 ? 'Fundador do Condado. Três formas: a base, a de armadura e a absoluta.' : skin ? (temArroba(d) ? (d.n > 900 ? '' : 'Morador nº ' + d.n + '. ') : 'Mascote do Condado. ') + 'Habilidade: <b>' + esc(d.hab) + '</b>.' : 'Morador nº ' + d.n + '. Sua skin ainda vai chegar.'}</p>
       <div class="acoes">${formas.map(([img, forma]) => `<a class="botao" href="img/${img}" download="${baixa}${forma ? '-' + limpa(forma).split(' ')[1] : ''}.webp">${forma ? 'Baixar ' + forma.toLowerCase() : 'Baixar meu card'}</a>`).join('')}
       <button class="botao sec" id="compartilhar" type="button">Compartilhar</button></div>
     </div></div>`;
