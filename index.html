@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condado de Shibatta · Ache o seu personagem</title>
+<style>
+:root{color-scheme:dark;--bg:#070d1f;--painel:#0f1a36;--linha:#24386b;--tinta:#f4f7ff;--fraco:#aebbe0;--laranja:#ff8a00;--azul:#3cc4ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tinta);font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+.in{max-width:1180px;margin:0 auto;padding:0 18px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+
+header{text-align:center;padding:40px 0 28px;background:radial-gradient(90% 80% at 50% 0,#1a3d8f 0,var(--bg) 75%)}
+h1{font-size:clamp(34px,8vw,72px);font-weight:900;line-height:1;margin:0 0 10px;letter-spacing:-.02em}
+h1 b{color:var(--laranja)}
+.lead{color:var(--fraco);max-width:34em;margin:0 auto 22px}
+
+.busca{position:relative;max-width:560px;margin:0 auto;text-align:left}
+.busca form{display:flex;gap:8px;background:var(--painel);border:2px solid var(--azul);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 0 40px #3cc4ff33}
+.busca input{flex:1;background:none;border:0;font-size:18px;outline:0}
+.busca form:focus-within{border-color:var(--laranja)}
+.botao{border:0;border-radius:999px;background:var(--laranja);color:#1a0d00;font-weight:800;padding:11px 20px;text-decoration:none;display:inline-block}
+.botao.sec{background:transparent;border:2px solid var(--linha);color:var(--tinta)}
+.sugestoes{position:absolute;left:12px;right:12px;top:calc(100% + 6px);z-index:20;background:var(--painel);border:1px solid var(--linha);border-radius:16px;overflow:hidden;box-shadow:0 20px 40px #000a}
+.sugestoes button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;padding:8px 14px;text-align:left}
+.sugestoes button:hover,.sugestoes button[aria-selected=true]{background:#1b2c58}
+.sugestoes img{width:34px;border-radius:4px}
+.sugestoes span{color:var(--fraco);font-size:14px;display:block;overflow-wrap:anywhere}
+.extra{margin-top:14px;text-align:center}
+.extra button{background:none;border:0;color:var(--azul);text-decoration:underline}
+
+#resultado{scroll-margin-top:12px}
+.palco{display:flex;flex-wrap:wrap;gap:36px;align-items:center;justify-content:center;padding:36px 0}
+.cena{perspective:1100px;width:min(360px,86vw);margin:0}
+.cards{display:contents}
+.cards.duas{display:flex;gap:14px;justify-content:center;width:100%}
+.cards.duas .cena{width:min(360px,calc(50% - 7px))}
+.cena figcaption{text-align:center;font-weight:800;margin-top:10px;color:var(--azul)}
+.carta{position:relative;transform-style:preserve-3d;transition:transform .12s;touch-action:pan-y}
+.carta.entra{animation:vira .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes vira{from{transform:rotateY(180deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.carta img{width:100%;aspect-ratio:5/7;display:block;filter:drop-shadow(0 24px 30px #000b)}
+.brilho{position:absolute;inset:0;border-radius:4.5%;pointer-events:none;mix-blend-mode:color-dodge;opacity:0;transition:opacity .2s;
+  background:linear-gradient(115deg,transparent 30%,#ff7ad966 43%,#7ae7ff66 50%,#fff27a66 57%,transparent 70%);background-size:250% 250%}
+.ficha{max-width:420px;text-align:center}
+.ficha h2{font-size:clamp(30px,6vw,48px);margin:8px 0 0;line-height:1.05}
+.ficha .prof{color:var(--laranja);font-weight:800;font-size:20px}
+.ficha .arroba{color:var(--fraco);overflow-wrap:anywhere}
+.selo{display:inline-block;border-radius:999px;padding:4px 14px;font-weight:800;font-size:13px;background:#ffc83a;color:#2a1c00}
+.selo.aldeao{background:#33456f;color:var(--tinta)}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.nada img{height:300px}
+
+h3{font-size:28px;margin:36px 0 6px;font-weight:900}
+.sub{color:var(--fraco);margin:0 0 16px}
+.barra{height:14px;background:var(--painel);border-radius:99px;overflow:hidden;border:1px solid var(--linha)}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--azul),#35d07f);width:0;transition:width 1.2s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chips button{border:2px solid var(--c,var(--linha));background:none;border-radius:99px;padding:5px 14px;font-weight:700;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--c,#4a5f99);color:#061028}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,44%),1fr));gap:14px;padding:6px 0 20px}
+.grade button{border:0;background:none;padding:0;transition:transform .18s}
+.grade button:hover{transform:translateY(-6px) scale(1.03)}
+.grade img{width:100%;aspect-ratio:5/7;display:block}
+.mais{text-align:center}
+footer{text-align:center;color:var(--fraco);padding:40px 18px;font-size:14px}
+#confete{position:fixed;inset:0;pointer-events:none;z-index:30}
+@media (prefers-reduced-motion:reduce){.carta.entra{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <h1>CONDADO DE<br>SHI<b>BATTA</b></h1>
+    <p class="lead">Digite o seu @ e veja o seu personagem na vila.</p>
+    <div class="busca">
+      <form id="form" autocomplete="off">
+        <input id="q" type="text" placeholder="@seu_arroba" aria-label="Seu @ do Instagram" autocapitalize="none" spellcheck="false">
+        <button class="botao">Achar</button>
+      </form>
+      <div class="sugestoes" id="sug" role="listbox" hidden></div>
+    </div>
+    <div class="extra"><button id="sortear" type="button">Sortear um morador sem skin</button></div>
+  </div>
+</header>
+
+<main class="in">
+  <section id="resultado" aria-live="polite"></section>
+
+  <h3>A vila em números</h3>
+  <p class="sub" id="numeros"></p>
+  <div class="barra"><i id="progresso"></i></div>
+
+  <h3>Todos os cards</h3>
+  <p class="sub">Toque num card pra ver grande.</p>
+  <div class="chips" id="skin"></div>
+  <div class="chips" id="classes"></div>
+  <div class="grade" id="grade"></div>
+  <p class="mais"><button class="botao sec" id="mais" type="button">Mostrar mais</button></p>
+</main>
+<footer>Condado de Shibatta · @bagaça3D</footer>
+<canvas id="confete"></canvas>
+
+<script src="dados.js"></script>
+<script>
+const D = window.MORADORES;
+const CLASSES = {absoluto:['Absoluto','#4fb6ff'],luta:['Luta','#ff6a55'],mata:['Mata','#5fcf68'],oficio:['Ofício','#ffa02e'],guarda:['Guarda','#6ea8ff'],magia:['Magia','#b57bff'],luz:['Luz','#ffd23f'],sombra:['Sombra','#a89be0'],morador:['Morador','#a9b8cc']};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arq = (d) => String(d.n).padStart(2, '0') + '.webp';
+const limpa = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+// aceita "@nome", "nome" ou o link do perfil colado
+const usuario = (s) => limpa(s).replace(/^.*instagram\.com\//, '').split(/[/?#]/)[0].replace(/^@/, '');
+const temArroba = (d) => d.arroba.startsWith('@');
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function candidatos(texto) {
+  const u = usuario(texto);
+  if (u.length < 2) return [];
+  const peso = (d) => {
+    const a = temArroba(d) ? usuario(d.arroba) : '', n = limpa(d.nome);
+    return a === u ? 0 : n === u ? 1 : a.startsWith(u) ? 2 : n.startsWith(u) ? 3 : (a.includes(u) || n.includes(u)) ? 4 : 9;
+  };
+  return D.map((d) => [peso(d), d]).filter(([p]) => p < 9).sort((a, b) => a[0] - b[0] || a[1].n - b[1].n).map(([, d]) => d);
+}
+
+let marcado = -1, lista = [];
+function sugerir() {
+  lista = candidatos($('q').value).slice(0, 6); marcado = -1;
+  $('sug').hidden = !lista.length;
+  $('sug').innerHTML = lista.map((d) => `<button type="button" role="option" data-n="${d.n}"><img src="mini/${arq(d)}" alt=""><div><b>${esc(d.nome)}</b><span>${esc(d.arroba)}</span></div></button>`).join('');
+}
+$('q').addEventListener('input', sugerir);
+$('q').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') $('sug').hidden = true;
+  if (!['ArrowDown', 'ArrowUp'].includes(e.key) || !lista.length) return;
+  e.preventDefault();
+  marcado = (marcado + (e.key === 'ArrowDown' ? 1 : -1) + lista.length) % lista.length;
+  [...$('sug').children].forEach((b, i) => b.setAttribute('aria-selected', i === marcado));
+});
+$('sug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) abrir(+b.dataset.n); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.busca')) $('sug').hidden = true; });
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (marcado >= 0) return abrir(lista[marcado].n);
+  const u = usuario($('q').value); if (!u) return $('q').focus();
+  const exato = D.find((d) => temArroba(d) && usuario(d.arroba) === u);
+  const achados = candidatos($('q').value);
+  if (exato) abrir(exato.n);
+  else if (achados.length === 1) abrir(achados[0].n);
+  else if (achados.length) sugerir();   // vários parecidos: a pessoa escolhe
+  else naoMora(u);
+});
+// o sorteio é só entre quem ainda não tem skin
+$('sortear').addEventListener('click', () => { const L = D.filter((d) => !d.skin); if (L.length) abrir(L[Math.floor(Math.random() * L.length)].n); });
+
+function mostrar(html) {
+  $('sug').hidden = true; $('q').blur();
+  $('resultado').innerHTML = html;
+  $('resultado').scrollIntoView({behavior: calmo ? 'auto' : 'smooth'});
+}
+
+function naoMora(u) {
+  history.replaceState(null, '', location.pathname);
+  mostrar(`<div class="palco"><div class="nada"><img src="arte/semskin.png" alt="Aldeão sem skin"></div>
+    <div class="ficha"><span class="selo aldeao">AINDA NÃO MORA AQUI</span><h2>@${esc(u)}</h2>
+    <p class="arroba">Não achei esse @ no livro de moradores. Confira se está escrito certo, ou comente no vídeo do Condado o nome e a profissão do seu personagem.</p></div></div>`);
+}
+
+function abrir(n, rolar = true) {
+  const d = D.find((x) => x.n === n); if (!d) return;
+  const skin = !!d.skin;
+  history.replaceState(null, '', '#m=' + n);
+  // o Will (nº 1) tem duas formas: abre os dois cards lado a lado
+  const formas = d.n === 0 ? [['01-base.webp', 'Forma base'], [arq(d), 'Forma absoluta']] : [[arq(d), '']];
+  const baixa = `card-${esc(limpa(d.nome).replace(/\W+/g, '-'))}`;
+  const html = `<div class="palco">
+    <div class="cards${formas.length > 1 ? ' duas' : ''}">${formas.map(([img, forma]) => `<figure class="cena"><div class="carta entra"><img src="img/${img}" alt="Card de ${esc(d.nome)}, ${forma || esc(d.prof)}"><div class="brilho"></div></div>${forma ? `<figcaption>${forma}</figcaption>` : ''}</figure>`).join('')}</div>
+    <div class="ficha">
+      <span class="selo${skin ? '' : ' aldeao'}">${skin ? 'SKIN OFICIAL' : 'ALDEÃO · NÃO REVELADO'}</span>
+${d.nr && skin ? ' <span class="selo aldeao">NÃO REVELADO</span>' : ''}
+      <h2>${esc(d.nome)}</h2><div class="prof">${esc(d.prof)}</div><div class="arroba">${esc(d.arroba)}</div>
+      <p>${d.n === 0 ? 'Fundador do Condado. Duas formas: a base e a absoluta.' : skin ? (temArroba(d) ? (d.n > 900 ? '' : 'Morador nº ' + d.n + '. ') : 'Mascote do Condado. ') + 'Habilidade: <b>' + esc(d.hab) + '</b>.' : 'Morador nº ' + d.n + '. Sua skin ainda vai chegar.'}</p>
+      <div class="acoes">${formas.map(([img, forma]) => `<a class="botao" href="img/${img}" download="${baixa}${forma ? '-' + limpa(forma).split(' ')[1] : ''}.webp">${forma ? 'Baixar ' + forma.toLowerCase() : 'Baixar meu card'}</a>`).join('')}
+      <button class="botao sec" id="compartilhar" type="button">Compartilhar</button></div>
+    </div></div>`;
+  if (rolar) mostrar(html); else $('resultado').innerHTML = html;
+  document.querySelectorAll('#resultado .carta').forEach(inclinar);
+  $('compartilhar').onclick = async (e) => {
+    const botao = e.currentTarget, dados = {title: d.nome + ' · Condado de Shibatta', url: location.href};
+    try {
+      if (navigator.share) await navigator.share(dados);
+      else { await navigator.clipboard.writeText(dados.url); botao.textContent = 'Link copiado!'; }
+    } catch (err) { if (err.name !== 'AbortError') botao.textContent = 'Copie o endereço da página'; }
+  };
+  if (skin && !calmo) confete(CLASSES[d.cl][1]);
+}
+
+// card em 3D: segue o dedo ou o mouse
+function inclinar(el) {
+  if (calmo) return;
+  const brilho = el.querySelector('.brilho');
+  el.addEventListener('animationend', () => el.classList.remove('entra'));
+  el.addEventListener('pointermove', (e) => {
+    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    el.style.transform = `rotateY(${(x - .5) * 26}deg) rotateX(${(.5 - y) * 20}deg)`;
+    brilho.style.opacity = 1; brilho.style.backgroundPosition = `${x * 100}% ${y * 100}%`;
+  });
+  el.addEventListener('pointerleave', () => { el.style.transform = ''; brilho.style.opacity = 0; });
+}
+
+let quadro;
+function confete(cor) {
+  const c = $('confete'), g = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight; cancelAnimationFrame(quadro);
+  const P = Array.from({length: 130}, (_, i) => ({x: c.width / 2, y: c.height * .45, vx: (Math.random() - .5) * 16, vy: -Math.random() * 14 - 3, t: 5 + Math.random() * 7, c: [cor, '#ff8a00', '#3cc4ff', '#ffffff'][i % 4]}));
+  const fim = performance.now() + 1800;   // por tempo: aba lenta não deixa confete parado na tela
+  (function passo() {
+    g.clearRect(0, 0, c.width, c.height);
+    if (performance.now() > fim) return;
+    for (const p of P) { p.vy += .35; p.x += p.vx; p.y += p.vy; p.vx *= .98; g.fillStyle = p.c; g.fillRect(p.x, p.y, p.t, p.t * .6); }
+    quadro = requestAnimationFrame(passo);
+  })();
+}
+
+// números e galeria
+// os números contam moradores: o Will e o Pitoco ficam de fora
+const MORADORES = D.filter((d) => temArroba(d) && d.n > 0), comSkin = MORADORES.filter((d) => d.skin).length;
+$('numeros').textContent = `${MORADORES.length} moradores · ${comSkin} com skin · ${MORADORES.length - comSkin} aldeões esperando a transformação`;
+setTimeout(() => $('progresso').style.width = (100 * comSkin / MORADORES.length) + '%', 200);
+
+let fSkin = 'todos', fClasse = '', mostrados = 24;
+function galeria() {
+  const L = D.filter((d) => (fSkin === 'todos' || (fSkin === 'skin') === !!d.skin) && (!fClasse || d.cl === fClasse));
+  $('grade').innerHTML = L.slice(0, mostrados).map((d) => `<button type="button" data-n="${d.n}"><img loading="lazy" src="mini/${arq(d)}" alt="${esc(d.nome)}, ${esc(d.prof)}"></button>`).join('') || '<p class="sub">Nenhum card nesse filtro.</p>';
+  $('mais').hidden = mostrados >= L.length;
+  $('skin').innerHTML = [['todos', 'Todos'], ['skin', 'Com skin'], ['aldeao', 'Aldeões']].map(([k, r]) => `<button type="button" data-k="${k}" aria-pressed="${fSkin === k}">${r}</button>`).join('');
+  $('classes').innerHTML = Object.entries(CLASSES).map(([k, [r, c]]) => `<button type="button" data-k="${k}" style="--c:${c}" aria-pressed="${fClasse === k}">${r} · ${D.filter((d) => d.cl === k).length}</button>`).join('');
+}
+$('skin').onclick = (e) => { const b = e.target.closest('button'); if (b) { fSkin = b.dataset.k; mostrados = 24; galeria(); } };
+$('classes').onclick = (e) => { const b = e.target.closest('button'); if (b) { fClasse = fClasse === b.dataset.k ? '' : b.dataset.k; mostrados = 24; galeria(); } };
+$('mais').onclick = () => { mostrados += 48; galeria(); };
+$('grade').onclick = (e) => { const b = e.target.closest('button'); if (b) abrir(+b.dataset.n); };
+galeria();
+
+// link direto pro card (#m=6), também quando o endereço muda com a página aberta
+function doEndereco(rolar) { const m = location.hash.match(/^#m=(\d+)$/); if (m) abrir(+m[1], rolar); }
+addEventListener('hashchange', () => doEndereco(true));
+doEndereco(false);
+</script>
+</body>
+</html>
