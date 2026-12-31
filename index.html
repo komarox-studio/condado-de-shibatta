@@ -62,6 +62,13 @@ h1 b{color:var(--laranja)}
 .selo.aldeao{background:#33456f;color:var(--tinta)}
 .acoes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
 .nada img{height:300px}
+.entrar{margin-top:18px}
+dialog{width:min(440px,92vw);border:2px solid var(--azul);border-radius:20px;background:var(--painel);color:var(--tinta);padding:24px;text-align:center}
+dialog::backdrop{background:#000c}
+dialog h2{margin:0 0 6px;font-size:28px;font-weight:900}
+dialog label{display:block;text-align:left;font-weight:700;margin-top:12px}
+dialog input{display:block;width:100%;margin-top:4px;background:var(--bg);border:2px solid var(--linha);border-radius:12px;padding:10px 14px}
+dialog .acoes{flex-direction:column}
 
 h3{font-size:28px;margin:36px 0 6px;font-weight:900}
 .sub{color:var(--fraco);margin:0 0 16px}
@@ -93,8 +100,30 @@ footer{text-align:center;color:var(--fraco);padding:40px 18px;font-size:14px}
       <div class="sugestoes" id="sug" role="listbox" hidden></div>
     </div>
     <div class="extra"><button id="sortear" type="button">Sortear um morador sem skin</button></div>
+    <div class="entrar"><button class="botao" type="button" data-entrar>Quero participar do Condado</button></div>
   </div>
 </header>
+
+<dialog id="participar" aria-labelledby="ptitulo">
+  <form id="pform">
+    <h2 id="ptitulo">Entre pro Condado</h2>
+    <p class="sub">Conte quem você quer ser na vila.</p>
+    <label>Nome<input name="nome" required maxlength="30" pattern=".*\S.*" autocomplete="given-name"></label>
+    <label>Profissão<input name="prof" required maxlength="30" pattern=".*\S.*" placeholder="ferreiro, caçador, mago..."></label>
+    <label>Seu @ do Instagram<input name="arroba" required maxlength="31" pattern="\s*@?[A-Za-z0-9._]+\s*" placeholder="@seu_arroba" autocapitalize="none" spellcheck="false"></label>
+    <div class="acoes"><button class="botao">Confirmar</button><button class="botao sec" type="button" data-fechar>Agora não</button></div>
+  </form>
+  <div id="pfim" hidden>
+    <h2>Falta só um passo!</h2>
+    <p>Siga o <b>@condadodeshibatta</b> e mande seu pedido na DM. Sem isso a gente não recebe.</p>
+    <p class="sub" id="pmsg"></p>
+    <div class="acoes">
+      <a class="botao" href="https://www.instagram.com/condadodeshibatta/" target="_blank" rel="noopener">1. Seguir no Instagram</a>
+      <a class="botao" id="pdm" href="https://ig.me/m/condadodeshibatta" target="_blank" rel="noopener">2. Copiar pedido e abrir a DM</a>
+      <button class="botao sec" type="button" data-fechar>Fechar</button>
+    </div>
+  </div>
+</dialog>
 
 <main class="in">
   <section id="resultado" aria-live="polite"></section>
@@ -176,7 +205,8 @@ function naoMora(u) {
   history.replaceState(null, '', location.pathname);
   mostrar(`<div class="palco"><div class="nada"><img src="arte/semskin.png" alt="Aldeão sem skin"></div>
     <div class="ficha"><span class="selo aldeao">AINDA NÃO MORA AQUI</span><h2>@${esc(u)}</h2>
-    <p class="arroba">Não achei esse @ no livro de moradores. Confira se está escrito certo, ou comente no vídeo do Condado o nome e a profissão do seu personagem.</p></div></div>`);
+    <p class="arroba">Não achei esse @ no livro de moradores. Confira se está escrito certo, ou peça pra entrar na vila.</p>
+    <div class="acoes"><button class="botao" type="button" data-entrar>Quero participar</button></div></div></div>`);
 }
 
 function abrir(n, rolar = true) {
@@ -256,6 +286,24 @@ function confete(cor) {
     quadro = requestAnimationFrame(passo);
   })();
 }
+
+// pedido pra participar: a página não tem servidor, então o pedido chega pela DM do Instagram
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-entrar]')) { $('pform').hidden = false; $('pfim').hidden = true; $('participar').showModal(); }
+  if (e.target.closest('[data-fechar]')) $('participar').close();
+});
+let pedido = '';
+$('pform').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = e.target.elements, v = (n) => f[n].value.trim();
+  pedido = `Quero participar do Condado! Nome: ${v('nome')} · Profissão: ${v('prof')} · @${v('arroba').replace(/^@/, '')}`;
+  $('pmsg').textContent = pedido;
+  $('pform').hidden = true; $('pfim').hidden = false;
+});
+$('pdm').addEventListener('click', (e) => {
+  // se o navegador não deixar copiar, o texto continua na tela pra copiar na mão
+  navigator.clipboard?.writeText(pedido).then(() => { e.target.textContent = 'Copiado! Cole na DM'; }).catch(() => {});
+});
 
 // números e galeria
 // os números contam moradores: o Will e o Pitoco ficam de fora
